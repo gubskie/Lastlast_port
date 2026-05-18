@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Richielieu • Portfolio</title>
+  <!-- Separate CSS file for easy updating -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Font Awesome 6 for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+  <!-- Particle Background Canvas -->
+<canvas id="particleCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></canvas>
+
+<script>
+  // Interactive Grid Background with colorful lines
+  const canvas = document.getElementById('particleCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let width, height;
+  const gridSpacing = 40;
+  let time = 0;
+  let mouseX = -1000;
+  let mouseY = -1000;
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Track mouse
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  window.addEventListener('mouseout', () => {
+    mouseX = -1000;
+    mouseY = -1000;
+  });
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    time += 0.005;
+
+    // Draw grid points and lines
+    for (let x = 0; x <= width; x += gridSpacing) {
+      for (let y = 0; y <= height; y += gridSpacing) {
+        
+        // Calculate distance from mouse
+        const dx = mouseX - x;
+        const dy = mouseY - y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const maxDist = 150;
+
+        // Point size based on mouse proximity
+        let pointSize = 1.5;
+        let alpha = 0.3;
+
+        if (dist < maxDist) {
+          const factor = 1 - dist / maxDist;
+          pointSize = 1.5 + factor * 4;
+          alpha = 0.3 + factor * 0.7;
+        }
+
+        // Draw point with pulsing
+        const pulse = Math.sin(time * 3 + x * 0.01 + y * 0.01) * 0.3 + 0.7;
+        ctx.beginPath();
+        ctx.arc(x, y, pointSize * pulse, 0, Math.PI * 2);
+        
+        // Color gradient based on position
+        const hue = (x / width * 60 + y / height * 60 + time * 20) % 360;
+        ctx.fillStyle = `hsla(${240 + (x / width) * 60}, 80%, 65%, ${alpha})`;
+        ctx.fill();
+
+        // Connect to right neighbor
+        if (x + gridSpacing <= width) {
+          const nextDist = Math.sqrt((mouseX - (x + gridSpacing)) ** 2 + (mouseY - y) ** 2);
+          let lineAlpha = 0.08;
+          
+          if (dist < maxDist || nextDist < maxDist) {
+            const factor = Math.max(
+              dist < maxDist ? 1 - dist / maxDist : 0,
+              nextDist < maxDist ? 1 - nextDist / maxDist : 0
+            );
+            lineAlpha = 0.08 + factor * 0.5;
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + gridSpacing, y);
+          ctx.strokeStyle = `rgba(129, 140, 248, ${lineAlpha})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+
+        // Connect to bottom neighbor
+        if (y + gridSpacing <= height) {
+          const nextDist = Math.sqrt((mouseX - x) ** 2 + (mouseY - (y + gridSpacing)) ** 2);
+          let lineAlpha = 0.08;
+
+          if (dist < maxDist || nextDist < maxDist) {
+            const factor = Math.max(
+              dist < maxDist ? 1 - dist / maxDist : 0,
+              nextDist < maxDist ? 1 - nextDist / maxDist : 0
+            );
+            lineAlpha = 0.08 + factor * 0.5;
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y + gridSpacing);
+          ctx.strokeStyle = `rgba(167, 139, 250, ${lineAlpha})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+</script>
+
+  <!-- Header / Navigation -->
+  <header>
+    <nav class="navbar container">
+      <a href="#" class="logo">Richielieu A. Guba</a>
+      <ul class="nav-menu">
+        <li><a href="#home" class="nav-link">Home</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#skills" class="nav-link">Skills</a></li>
+        <li><a href="#project" class="nav-link">Project</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+      <div class="hamburger">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Home Section -->
+    <section id="home" class="home-section">
+      <div class="container home-content">
+
+        <!-- TEXT ON LEFT -->
+        <div class="home-text">
+          <p class="greeting">Hi, I'm Richielieu A. Guba</p>
+          <h1 class="title">Web Developer</h1>
+          <p class="subtitle">A Web Developer specialized in both front-end and back-end development based in Tandag City, Philippines</p>
+          <div class="contact-links">
+            <div class="social-icons">
+              <a href="https://github.com/gubskie"><i class="fab fa-github"></i></a>
+              <a href="https://www.linkedin.com/in/guba-richielieu-10493a371/?skipRedirect=true" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+              <a href="https://instagram.com/lieurich_g"><i class="fab fa-instagram"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHOTO ON RIGHT -->
+        <div class="profile-pic-wrapper">
+          <img src="STC.jpg" alt="Richielieu Guba profile" class="profile-pic" id="profileImage">
+        </div>
+
+      </div>  <!-- Closes container home-content -->
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+      <div class="container">
+        <h2 class="section-title">About</h2>
+        <div class="about-content">
+          <p class="about-text">
+           I'm a Computer Science student who is eager to learn and practice coding. 
+           I have some basic knowledge of how to create simple systems, and I'm 
+           continuously improving my skills in both front-end and back-end development. 
+           I may not have everything figured out yet, but I'm passionate, curious, 
+           and always ready to take on new challenges.
+          </p>
+          <div class="about-highlight">
+            <p><i class="fas fa-map-marker-alt"></i> Tandag City, Philippines</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills Section -->
+<section id="skills" class="skills-section">
+  <div class="container">
+    <h2 class="section-title">Skills</h2>
+    <div class="skills-list">
+      
+      <div class="skill-row">
+        <span class="skill-name">HTML5</span>
+        <span class="skill-value">29%</span>
+        <div class="skill-bar-bg">
+          <div class="skill-bar-fill" style="width: 29%;"></div>
+        </div>
+      </div>
+
+      <div class="skill-row">
+        <span class="skill-name">CSS3</span>
+        <span class="skill-value">29%</span>
+        <div class="skill-bar-bg">
+          <div class="skill-bar-fill" style="width: 29%;"></div>
+        </div>
+      </div>
+
+      <div class="skill-row">
+        <span class="skill-name">JavaScript</span>
+        <span class="skill-value">15%</span>
+        <div class="skill-bar-bg">
+          <div class="skill-bar-fill" style="width: 15%;"></div>
+        </div>
+      </div>
+
+      <div class="skill-row">
+        <span class="skill-name">C++</span>
+        <span class="skill-value">25%</span>
+        <div class="skill-bar-bg">
+          <div class="skill-bar-fill" style="width: 25%;"></div>
+        </div>
+      </div>
+
+      <div class="skill-row">
+        <span class="skill-name">Python</span>
+        <span class="skill-value">20%</span>
+        <div class="skill-bar-bg">
+          <div class="skill-bar-fill" style="width: 20%;"></div>
+        </div>
+      </div>
+
+      <div class="skill-row">
+        <span class="skill-name">MySQL</span>
+        <span class="skill-value">35%</span>
+        <div class="skill-bar-bg">
+          <div class="skill-bar-fill" style="width: 35%;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+        <!-- Work Section -->
+    <section id="project" class="work-section">
+      <div class="container">
+        <h2 class="section-title">Project</h2>
+        <div class="work-grid">
+          
+          <div class="work-card" onclick="window.open('Activity 1.html', '_blank')" style="cursor: pointer;">
+            <div class="work-img-placeholder">
+              <i class="fas fa-file-code"></i>
+            </div>
+            <h3>Activity 1</h3>
+            <p>Basic HTML page with poem about student life</p>
+            <span class="work-tag">HTML / CSS</span>
+          </div>
+
+          <div class="work-card" onclick="window.open('Activity 2.html', '_blank')" style="cursor: pointer;">
+            <div class="work-img-placeholder">
+              <i class="fas fa-book"></i>
+            </div>
+            <h3>Activity 2</h3>
+            <p>Colorful page about favorite hobby - Reading Book  </p>
+            <span class="work-tag">HTML / Styling</span>
+          </div>
+
+          <div class="work-card" onclick="window.open('Activity 3.html', '_blank')" style="cursor: pointer;">
+            <div class="work-img-placeholder">
+              <i class="fas fa-table"></i>
+            </div>
+            <h3>Activity 3</h3>
+            <p>Student grade report table with remarks</p>
+            <span class="work-tag">HTML / Tables</span>
+          </div>
+
+          <div class="work-card" onclick="window.open('Activity 4.html', '_blank')" style="cursor: pointer;">
+            <div class="work-img-placeholder">
+              <i class="fas fa-calendar-alt"></i>
+            </div>
+            <h3>Activity 4</h3>
+            <p>Weekly class schedule table layout</p>
+            <span class="work-tag">HTML / Tables</span>
+          </div>
+
+          <div class="work-card" onclick="window.open('Activity 5.html', '_blank')" style="cursor: pointer;">
+            <div class="work-img-placeholder">
+              <i class="fas fa-th"></i>
+            </div>
+            <h3>Activity 5</h3>
+            <p>Nested table layout with word puzzles</p>
+            <span class="work-tag">HTML / Nested Tables</span>
+          </div>
+
+          <div class="work-card" onclick="window.open('Activity 6.html', '_blank')" style="cursor: pointer;">
+            <div class="work-img-placeholder">
+              <i class="fas fa-border-all"></i>
+            </div>
+            <h3>Activity 6</h3>
+            <p>Advanced table with rowspan and colspan</p>
+            <span class="work-tag">HTML / Rowspan & Colspan</span>
+          </div>
+
+          <div class="work-card" onclick="window.open('Activity 7.HTML', '_blank')" style="cursor: pointer;">
+            <div class="work-img-placeholder">
+              <i class="fas fa-list-ul"></i>
+            </div>
+            <h3>Activity 7</h3>
+            <p>HTML lists - ordered & unordered demonstration</p>
+            <span class="work-tag">HTML / Lists</span>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+      <div class="container">
+        <h2 class="section-title">Contact</h2>
+        <div class="contact-content">
+          <p class="contact-text">Let's work together. Feel free to reach out!</p>
+          <div class="contact-details">
+  <p><i class="fas fa-envelope"></i> <a href="mailto:gubarichielieu17@gmail.com" style="color: inherit; text-decoration: none;">gubarichielieu17@gmail.com</a></p>
+  <p><i class="fas fa-phone"></i> <a href="tel:+639075481572" style="color: inherit; text-decoration: none;">+63 9075481572</a></p>
+  <div class="contact-social">
+    <a href="https://www.linkedin.com/in/guba-richielieu-10493a371/?skipRedirect=true"><i class="fab fa-linkedin-in"></i></a>
+    <a href="https://github.com/gubskie"><i class="fab fa-github"></i></a>
+    <a href="https://instagram.com/lieurich_g"><i class="fab fa-instagram"></i></a>
+  </div>
+</div>
+          </div>
+          <!-- Simple contact form -->
+        <form class="contact-form" action="https://formspree.io/f/mgodnjzk" method="POST">
+          <input type="text" name="name" placeholder="Your Name" required>
+          <input type="email" name="email" placeholder="Your Email" required>
+          <textarea rows="4" name="message" placeholder="Message"></textarea>
+          <button type="submit">Send Message</button>
+        </form>        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Richielieu. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Mobile menu toggle script (lightweight) -->
+  <script>
+    // Simple mobile navigation toggle - keeps HTML clean
+    const hamburger = document.querySelector('.hamburger');
+    const navMenu = document.querySelector('.nav-menu');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      navMenu.classList.toggle('active');
+    });
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger.classList.remove('active');
+        navMenu.classList.remove('active');
+      });
+    });
+
+    // Fallback for missing image - shows placeholder if your-photo.jpg is not found
+    const profileImg = document.getElementById('profileImage');
+    profileImg.addEventListener('error', function() {
+      this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"%3E%3Crect fill="%233b82f6" width="200" height="200"/%3E%3Ctext x="50%25" y="55%25" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="70" font-family="sans-serif"%3EM%3C/text%3E%3C/svg%3E';
+      this.alt = 'Richielieu placeholder';
+    });
+
+    
+  </script>
+</body>
+</html>
